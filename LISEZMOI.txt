@@ -1,0 +1,64 @@
+LumiHub — toutes tes lampes au même endroit
+============================================
+
+Pilote depuis ton PC Windows :
+  • les lampes TP-Link Tapo (Wi-Fi), sans passer par le cloud ;
+  • les Sunset lamps de l'appli MeRGBW (Bluetooth).
+
+INSTALLATION (une seule fois)
+-----------------------------
+1. Dézippe le dossier là où tu veux le garder (ex. Documents\LumiHub).
+   Ne le déplace plus ensuite, sinon relance Installer.bat.
+2. Double-clique sur Installer.bat.
+   - Si Python 3.11+ n'est pas installé, le script l'installe avec winget.
+   - Il crée un raccourci « LumiHub » sur le Bureau et dans le menu Démarrer.
+   (Si Windows SmartScreen s'affiche : « Informations complémentaires » → « Exécuter quand même ».)
+
+PREMIER LANCEMENT
+-----------------
+1. Ouvre LumiHub (raccourci du Bureau). Une fenêtre s'ouvre.
+2. Tapo : clique sur « Connecter » et entre l'e-mail + mot de passe de ton
+   compte TP-Link (le même que dans l'appli Tapo).
+   Si les lampes sont trouvées mais refusent l'accès : dans l'appli Tapo,
+   photo de profil en haut à gauche (ou « Moi » en bas à droite)
+   → « Services tiers » → active « Compatibilité tierce »
+   (Third-Party Compatibility). L'e-mail doit être écrit exactement comme
+   dans l'appli Tapo, majuscules comprises.
+3. Sunset lamps : active le Bluetooth du PC, FERME l'appli MeRGBW sur ton
+   téléphone (une lampe n'accepte qu'une connexion à la fois), puis clique
+   sur « Rechercher ». Elles s'appellent toutes « Sunset lights » au début :
+   clique sur le crayon à côté du nom pour les renommer.
+
+FONCTIONS
+---------
+  • Allumer / éteindre, luminosité, couleurs, blanc chaud/froid (Tapo).
+  • Effets intégrés des Sunset lamps (expérimental : les numéros d'effet
+    viennent du protocole décodé par la communauté).
+  • « Tout allumer » / « Tout éteindre ».
+  • Ambiances : règle tes lampes, clique « Enregistrer l'ambiance »,
+    puis retrouve-la en un clic.
+  • Fermer la fenêtre arrête LumiHub.
+
+BON À SAVOIR
+------------
+  • Les Tapo avec un firmware récent utilisent le protocole « TPAP ». LumiHub
+    installe pour ça une version non officielle de python-kasa (détails dans
+    vendor\LISEZMOI-python-kasa.txt). Retour à l'officielle :
+    Revenir_python_kasa_officiel.bat
+  • LumiHub libère les Sunset lamps 20 s après la dernière commande, pour que
+    l'appli du téléphone puisse encore s'y connecter (réglable).
+  • La portée Bluetooth est de quelques mètres : la lampe doit être proche du PC.
+  • Le PC doit être sur le même réseau Wi-Fi que les lampes Tapo.
+  • Ton mot de passe TP-Link est rangé dans le gestionnaire d'identifiants Windows.
+  • Réglages et journal : %APPDATA%\LumiHub (lumihub.log).
+
+DÉPANNAGE
+---------
+  • Aucune lampe trouvée ? Réglages (roue dentée) → « Diagnostic » : le
+    rapport dit si les lampes répondent, refusent l'accès, ou ne répondent pas.
+  • Si aucune lampe Tapo ne répond : lance Autoriser_pare_feu.bat (pare-feu
+    Windows), et coupe le VPN s'il y en a un.
+  • LumiHub_debug.bat lance l'appli avec une console qui affiche ce qui se passe.
+  • LumiHub_demo.bat ouvre l'interface avec de fausses lampes.
+  • Une lampe Tapo introuvable ? Donne-lui une IP fixe dans ta box et
+    ajoute-la dans Réglages → « Adresses IP ».

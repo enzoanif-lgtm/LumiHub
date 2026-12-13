@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LumiHub</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #0c0e13; --panel: #14171f; --panel2: #1a1e28; --line: #252a37;
+    --text: #eceff5; --muted: #8c94a8; --faint: #5d6478;
+    --accent: #ffb054; --danger: #ff6b6b; --ok: #4cd98a;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  body { min-height: 100vh; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 26px 60px; }
+
+  /* ---------- en-tête */
+  header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+  .logo { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #ffd59a, #ff8a3d 55%, #c2410c); box-shadow: 0 0 28px #ff8a3d55; }
+  .brand h1 { font-size: 21px; margin: 0; letter-spacing: .2px; font-weight: 650; }
+  .brand .summary { color: var(--muted); font-size: 13px; }
+  .btn { border: 1px solid var(--line); background: var(--panel); padding: 9px 14px; border-radius: 12px;
+    display: inline-flex; align-items: center; gap: 8px; transition: background .15s, border-color .15s; white-space: nowrap; }
+  .btn:hover { background: var(--panel2); border-color: #333a4b; }
+  .btn.primary { background: linear-gradient(180deg, #ffbe6b, #ff9a3c); color: #1d1206; border: 0; font-weight: 600; }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.ghost { background: transparent; }
+  .btn svg { width: 16px; height: 16px; }
+  .spin { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- ambiances */
+  .scenes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 4px 0 26px;
+    padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  .scenes .label { color: var(--muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: .08em; margin-right: 6px; }
+  .chip { position: relative; border: 1px solid var(--line); background: var(--panel2); border-radius: 999px;
+    padding: 6px 14px; }
+  .chip:hover { border-color: var(--accent); }
+  .chip .x { display: none; position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; border-radius: 50%;
+    background: #3a4152; border: 0; font-size: 11px; line-height: 18px; padding: 0; }
+  .chip:hover .x { display: block; }
+  .chip.add { border-style: dashed; color: var(--muted); background: transparent; }
+  .scenes .empty { color: var(--faint); font-size: 13px; }
+
+  /* ---------- sections */
+  section { margin-bottom: 30px; }
+  .sec-head { display: flex; align-items: baseline; gap: 10px; margin: 0 2px 12px; }
+  .sec-head h2 { font-size: 15px; margin: 0; font-weight: 600; }
+  .sec-head .tag { color: var(--muted); font-size: 12.5px; }
+  .note { padding: 12px 14px; border-radius: 14px; background: #2a2112; border: 1px solid #4a3a1c; color: #f3d9a6;
+    margin-bottom: 12px; font-size: 13px; display: flex; gap: 12px; align-items: center; }
+  .note.err { background: #2a1517; border-color: #522a2e; color: #ffc9c9; }
+  .note.info { background: var(--panel); border-color: var(--line); color: var(--muted); }
+  .note .btn { margin-left: auto; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 14px; align-items: start; }
+
+  /* ---------- cartes */
+  .card { --lamp: #888; position: relative; overflow: hidden; border-radius: var(--radius); background: var(--panel);
+    border: 1px solid var(--line); padding: 16px 16px 14px; transition: border-color .25s, box-shadow .25s; }
+  .card .glow { position: absolute; inset: -40% -20% auto -20%; height: 140px; pointer-events: none; opacity: 0;
+    background: radial-gradient(closest-side, var(--lamp), transparent); filter: blur(18px); transition: opacity .3s, background .3s; }
+  .card.on { border-color: color-mix(in srgb, var(--lamp) 45%, var(--line)); box-shadow: 0 8px 40px -18px var(--lamp); }
+  .card.on .glow { opacity: .28; }
+  .card.offline { opacity: .72; }
+  .head { position: relative; display: flex; align-items: center; gap: 12px; }
+  .bulb { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; flex: none;
+    background: var(--panel2); border: 1px solid var(--line); transition: background .25s; cursor: pointer; }
+  .card.on .bulb { background: color-mix(in srgb, var(--lamp) 26%, var(--panel2)); border-color: color-mix(in srgb, var(--lamp) 50%, var(--line)); }
+  .bulb svg { width: 22px; height: 22px; color: var(--faint); }
+  .card.on .bulb svg { color: var(--lamp); filter: drop-shadow(0 0 6px var(--lamp)); }
+  .titles { min-width: 0; flex: 1; }
+  .name { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .name .edit { opacity: 0; border: 0; background: none; padding: 2px; color: var(--muted); }
+  .card:hover .name .edit { opacity: 1; }
+  .name input { font: inherit; color: inherit; background: var(--panel2); border: 1px solid var(--accent);
+    border-radius: 8px; padding: 2px 6px; width: 100%; }
+  .sub { color: var(--muted); font-size: 12px; display: flex; gap: 6px; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; }
+  .dot.ok { background: var(--ok); } .dot.busy { background: var(--accent); animation: pulse 1s infinite; } .dot.bad { background: var(--danger); }
+  @keyframes pulse { 50% { opacity: .35; } }
+
+  .switch { position: relative; width: 46px; height: 27px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .switch span { position: absolute; inset: 0; border-radius: 99px; background: #2b3040; transition: background .2s; cursor: pointer; }
+  .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%;
+    background: #cfd5e2; transition: transform .2s, background .2s; }
+  .switch input:checked + span { background: var(--lamp); }
+  .switch input:checked + span::after { transform: translateX(19px); background: #fff; }
+
+  .controls { position: relative; margin-top: 14px; display: grid; gap: 12px; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .row svg { width: 16px; height: 16px; color: var(--muted); flex: none; }
+  .row .val { width: 40px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+  input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 8px; border-radius: 99px; outline: none;
+    background: linear-gradient(90deg, #2b3040, var(--lamp)); cursor: pointer; }
+  input[type=range].ct { background: linear-gradient(90deg, #ff9f43, #fff1dc 50%, #cfe3ff); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--panel); box-shadow: 0 1px 6px #0008; }
+  .swatches { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .sw { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; padding: 0;
+    box-shadow: inset 0 0 0 1px #ffffff22; transition: transform .12s; }
+  .sw:hover { transform: scale(1.12); }
+  .sw.sel { border-color: #fff; }
+  .custom { position: relative; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; overflow: hidden;
+    background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); box-shadow: inset 0 0 0 1px #ffffff22; }
+  .custom input { position: absolute; inset: -6px; width: 40px; height: 40px; opacity: 0; cursor: pointer; }
+  select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; font: inherit; flex: 1; }
+  .err-msg { position: relative; margin-top: 12px; color: #ffb3b3; font-size: 12.5px; display: flex; gap: 8px; align-items: flex-start; }
+  .err-msg .btn { padding: 4px 9px; font-size: 12px; margin-left: auto; }
+  .disabled-ctl { opacity: .4; pointer-events: none; }
+
+  .empty-card { border: 1px dashed var(--line); border-radius: var(--radius); padding: 22px; color: var(--muted); text-align: center; }
+
+  /* ---------- fenêtres */
+  .modal-bg { position: fixed; inset: 0; background: #0009; display: none; place-items: center; z-index: 10; backdrop-filter: blur(3px); }
+  .modal-bg.open { display: grid; }
+  .modal { width: min(560px, 92vw); max-height: 92vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px; }
+  .modal h3 { margin: 0 0 4px; font-size: 17px; }
+  .modal p.help { color: var(--muted); font-size: 12.5px; margin: 4px 0 14px; }
+  .field { display: grid; gap: 6px; margin-bottom: 14px; }
+  .field label { font-size: 12.5px; color: var(--muted); }
+  .field input, .field textarea { background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 11px; font: inherit; }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+  .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0;
+    background: #262b38; border: 1px solid #363c4d; padding: 10px 16px; border-radius: 12px; transition: .25s; z-index: 20; }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+  .demo-banner { background: #1d2333; border: 1px solid #2c3550; color: #a9b8e0; padding: 8px 12px; border-radius: 12px; font-size: 12.5px; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3b1a05" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></div>
+      <div><h1>LumiHub</h1><div class="summary" id="summary">Recherche des lampes…</div></div>
+    </div>
+    <button class="btn primary" id="allOn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Tout allumer</button>
+    <button class="btn" id="allOff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Tout éteindre</button>
+    <button class="btn" id="scanBtn" title="Rechercher les lampes"><svg id="scanIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg><span id="scanTxt">Rechercher</span></button>
+    <button class="btn ghost" id="settingsBtn" title="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </header>
+
+  <div id="demoBanner" class="demo-banner" hidden>Mode démo : ce sont de fausses lampes, rien n'est envoyé.</div>
+
+  <div class="scenes" id="scenes"></div>
+
+  <section>
+    <div class="sec-head"><h2>Tapo</h2><span class="tag">Wi-Fi · lampes et prises</span></div>
+    <div id="tapoNotes"></div>
+    <div class="grid" id="tapoGrid"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Sunset lamps</h2><span class="tag">Bluetooth · appli MeRGBW</span></div>
+    <div id="sunsetNotes"></div>
+    <div class="grid" id="sunsetGrid"></div>
+  </section>
+</div>
+
+<!-- réglages -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal">
+    <h3>Réglages</h3>
+    <p class="help">Les lampes Tapo se pilotent en local, mais demandent ton compte TP-Link (le même que dans l'appli Tapo). Le mot de passe est rangé dans le gestionnaire d'identifiants Windows.</p>
+    <div class="field"><label for="email">E-mail du compte TP-Link</label><input id="email" type="email" autocomplete="off" placeholder="toi@exemple.fr"></div>
+    <div class="field"><label for="password">Mot de passe TP-Link</label><input id="password" type="password" autocomplete="off"></div>
+    <p class="help">Si tes lampes sont trouvées mais refusent l'accès : dans l'appli Tapo, touche ta photo de profil en haut à gauche (ou « Moi » en bas à droite) → « Services tiers » → active « Compatibilité tierce », avec le téléphone sur le même Wi-Fi que les lampes. L'e-mail doit être écrit exactement comme dans l'appli Tapo, majuscules comprises.</p>
+    <hr>
+    <div class="field"><label for="ips">Adresses IP des lampes Tapo (optionnel, une par ligne)</label>
+      <textarea id="ips" rows="3" placeholder="192.168.1.42"></textarea></div>
+    <p class="help">Utile seulement si une lampe n'est pas trouvée automatiquement (VPN, réseau invité…).</p>
+    <div class="field"><label for="idle">Libérer les Sunset lamps après (secondes, 0 = rester connecté)</label>
+      <input id="idle" type="number" min="0" max="600"></div>
+    <hr>
+    <div class="field"><label>Diagnostic</label>
+      <button class="btn" id="diagBtn" type="button">Relancer la recherche et afficher le rapport</button>
+      <textarea id="diagOut" rows="9" readonly hidden style="font: 11.5px/1.4 Consolas, monospace; white-space: pre;"></textarea>
+      <button class="btn" id="diagCopy" type="button" hidden>Copier le rapport</button></div>
+    <div class="actions">
+      <button class="btn ghost" data-close>Annuler</button>
+      <button class="btn primary" id="saveSettings">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- nouvelle ambiance -->
+<div class="modal-bg" id="sceneModal">
+  <div class="modal">
+    <h3>Enregistrer l'ambiance</h3>
+    <p class="help">L'état actuel de toutes les lampes (allumée, couleur, luminosité) sera mémorisé.</p>
+    <div class="field"><label for="sceneName">Nom</label><input id="sceneName" maxlength="30" placeholder="Soirée, Lecture, Film…"></div>
+    <div class="actions">
+      <button class="btn ghost" data-close>Annuler</button>
+      <button class="btn primary" id="saveScene">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const PRESETS = ["#ffb46b", "#ff3b30", "#ff7a1a", "#ffd60a", "#34c759", "#32d4de", "#2f6bff", "#8e44ff", "#ff2d95"];
+const ICON_BULB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>';
+const ICON_SUNSET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 18a5 5 0 0 0-10 0M12 2v7M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 6l4-4 4 4"/></svg>';
+const ICON_PLUG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5"/></svg>';
+const ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>';
+const ICON_TEMP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/></svg>';
+const ICON_EDIT = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg>';
+
+let state = null;
+const cards = new Map();        // id -> {el, lamp}
+const touched = new Map();      // id -> timestamp de la dernière action locale
+let offline = false;
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  const r = await fetch(path, opt);
+  if (!r.ok) throw new Error(await r.text());
+  return r.status === 204 ? null : r.json();
+}
+
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+// ---------------------------------------------------------------- envoi
+const throttles = new Map();
+function send(id, patch, immediate = false) {
+  touched.set(id, Date.now());
+  const key = id + Object.keys(patch).join();
+  const fire = () => api("/api/lamp/" + encodeURIComponent(id), patch).catch(e => toast("Commande refusée : " + e.message));
+  const th = throttles.get(key) || { last: 0, timer: null, patch: null };
+  throttles.set(key, th);
+  clearTimeout(th.timer);
+  const now = Date.now();
+  if (immediate || now - th.last > 130) { th.last = now; fire(); }
+  else th.timer = setTimeout(() => { th.last = Date.now(); fire(); }, 130 - (now - th.last));
+}
+
+// -------------------------------------------------------------- cartes
+function buildCard(lamp) {
+  const el = document.createElement("div");
+  el.className = "card";
+  el.innerHTML = `
+    <div class="glow"></div>
+    <div class="head">
+      <div class="bulb" title="Allumer / éteindre">${lamp.kind === "sunset" ? ICON_SUNSET : (["Plug", "Strip", "WallSwitch"].includes(lamp.device_type) ? ICON_PLUG : ICON_BULB)}</div>
+      <div class="titles">
+        <div class="name"><span></span><button class="edit" title="Renommer">${ICON_EDIT}</button></div>
+        <div class="sub"><i class="dot"></i><em style="font-style:normal"></em></div>
+      </div>
+      <label class="switch"><input type="checkbox"><span></span></label>
+    </div>
+    <div class="controls">
+      <div class="row r-bright">${ICON_SUN}<input type="range" class="bright" min="1" max="100"><span class="val"></span></div>
+      <div class="swatches"></div>
+      <div class="row r-ct">${ICON_TEMP}<input type="range" class="ct" step="50"><span class="val"></span></div>
+      <div class="row r-scene"><select class="scene"></select></div>
+    </div>
+    <div class="err-msg" hidden></div>`;
+  const id = lamp.id;
+  const toggle = $(".switch input", el);
+  toggle.addEventListener("change", () => { setLocal(id, { on: toggle.checked }); send(id, { on: toggle.checked }, true); });
+  $(".bulb", el).addEventListener("click", () => { toggle.checked = !toggle.checked; toggle.dispatchEvent(new Event("change")); });
+
+  const bright = $(".bright", el);
+  bright.addEventListener("input", () => { const v = +bright.value; $(".r-bright .val", el).textContent = v + "%"; setLocal(id, { on: true, brightness: v }); send(id, { brightness: v }); });
+  bright.addEventListener("change", () => send(id, { brightness: +bright.value }, true));
+
+  const sw = $(".swatches", el);
+  PRESETS.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "sw"; b.style.background = c; b.dataset.c = c; b.title = c;
+    b.addEventListener("click", () => { setLocal(id, { color: c, on: true, mode: "color" }); send(id, { color: c }, true); });
+    sw.appendChild(b);
+  });
+  const custom = document.createElement("label");
+  custom.className = "custom"; custom.title = "Couleur personnalisée";
+  custom.innerHTML = '<input type="color">';
+  const picker = $("input", custom);
+  picker.addEventListener("input", () => { setLocal(id, { color: picker.value, on: true, mode: "color" }); send(id, { color: picker.value }); });
+  picker.addEventListener("change", () => send(id, { color: picker.value }, true));
+  sw.appendChild(custom);
+
+  const ct = $(".ct", el);
+  ct.addEventListener("input", () => { const v = +ct.value; $(".r-ct .val", el).textContent = v + "K"; setLocal(id, { on: true, mode: "white", color_temp: v }); send(id, { color_temp: v }); });
+  ct.addEventListener("change", () => send(id, { color_temp: +ct.value }, true));
+
+  const sc = $(".scene", el);
+  sc.addEventListener("change", () => { if (sc.value !== "") { const v = +sc.value; setLocal(id, { on: true, mode: "scene", scene: 128 + v }); send(id, { scene: v }, true); } });
+
+  $(".edit", el).addEventListener("click", () => startRename(id, el));
+  return el;
+}
+
+function setLocal(id, patch) {
+  const c = cards.get(id); if (!c) return;
+  Object.assign(c.lamp, patch);
+  paint(c, true);
+}
+
+function paint(c, local = false) {
+  const { el, lamp } = c;
+  const recent = Date.now() - (touched.get(lamp.id) || 0) < 1800;
+  const color = lamp.color || (lamp.caps && !lamp.caps.brightness ? "#4cd98a" : "#9aa3b5");
+  el.style.setProperty("--lamp", color);
+  el.classList.toggle("on", !!lamp.on);
+  el.classList.toggle("offline", !lamp.online);
+  if (!$(".name input", el)) $(".name span", el).textContent = lamp.name;
+
+  const dot = $(".dot", el);
+  dot.className = "dot " + (!lamp.online ? "bad" : lamp.busy ? "busy" : "ok");
+  let status = lamp.model;
+  if (lamp.kind === "sunset") {
+    status += lamp.link === "connected" ? " · connectée" : lamp.link === "connecting" ? " · connexion…" : "";
+    if (!lamp.on_known && lamp.online) status += " · état inconnu";
+  } else if (!lamp.online) status += " · hors ligne";
+  $(".sub em", el).textContent = status;
+  $(".sub", el).title = lamp.detail || "";
+
+  const caps = lamp.caps || {};
+  if (!(recent && !local)) {
+    $(".switch input", el).checked = !!lamp.on;
+    if (lamp.brightness != null) { $(".bright", el).value = lamp.brightness; $(".r-bright .val", el).textContent = lamp.brightness + "%"; }
+    if (caps.color_temp && lamp.color_temp) { $(".ct", el).value = lamp.color_temp; $(".r-ct .val", el).textContent = lamp.color_temp + "K"; }
+    if (lamp.color && /^#[0-9a-f]{6}$/i.test(lamp.color)) $(".custom input", el).value = lamp.color;
+  }
+  $(".r-bright", el).hidden = !caps.brightness;
+  $(".swatches", el).hidden = !caps.color;
+  const rct = $(".r-ct", el); rct.hidden = !caps.color_temp;
+  if (caps.color_temp) { const r = $(".ct", el); r.min = lamp.ct_min || 2500; r.max = lamp.ct_max || 6500; if (!lamp.color_temp && !recent) { r.value = Math.round((+r.min + +r.max) / 2 / 50) * 50; $(".r-ct .val", el).textContent = "—"; } }
+  const rsc = $(".r-scene", el); rsc.hidden = !caps.scenes;
+  const sel = $(".scene", el);
+  if (caps.scenes && sel.options.length !== caps.scenes + 1) {
+    sel.innerHTML = '<option value="">Effets intégrés…</option>' + Array.from({ length: caps.scenes }, (_, i) => `<option value="${i}">Effet ${i + 1}</option>`).join("");
+  }
+  if (caps.scenes && !recent) sel.value = lamp.mode === "scene" && lamp.scene != null ? String(lamp.scene - 128) : "";
+
+  el.querySelectorAll(".sw").forEach(b => b.classList.toggle("sel", lamp.mode === "color" && (lamp.color || "").toLowerCase() === b.dataset.c));
+  $(".controls", el).classList.toggle("disabled-ctl", !lamp.online && lamp.kind === "tapo");
+
+  const err = $(".err-msg", el);
+  if (lamp.error) {
+    err.hidden = false;
+    err.innerHTML = "";
+    const span = document.createElement("span"); span.textContent = lamp.error; err.appendChild(span);
+    if (lamp.kind === "sunset") {
+      const b = document.createElement("button"); b.className = "btn"; b.textContent = "Oublier";
+      b.title = "Retirer cette lampe de la liste";
+      b.onclick = () => api("/api/forget", { id: lamp.id }).then(render);
+      err.appendChild(b);
+    }
+  } else err.hidden = true;
+}
+
+function startRename(id, el) {
+  const span = $(".name span", el);
+  const input = document.createElement("input");
+  input.value = span.textContent; span.replaceWith(input); input.focus(); input.select();
+  let done = false;
+  const finish = (save) => {
+    if (done) return; done = true;
+    const s = document.createElement("span"); s.textContent = save ? (input.value.trim() || span.textContent) : span.textContent;
+    input.replaceWith(s);
+    if (save) api("/api/rename", { id, name: input.value }).then(render).catch(e => toast(e.message));
+  };
+  input.addEventListener("keydown", e => { if (e.key === "Enter") finish(true); if (e.key === "Escape") finish(false); });
+  input.addEventListener("blur", () => finish(true));
+}
+
+function syncGrid(grid, lamps, emptyHtml) {
+  const ids = new Set(lamps.map(l => l.id));
+  for (const [id, c] of cards) if (!ids.has(id) && c.el.parentNode === grid) { c.el.remove(); cards.delete(id); }
+  lamps.forEach((lamp, i) => {
+    let c = cards.get(lamp.id);
+    if (!c) { c = { el: buildCard(lamp), lamp }; cards.set(lamp.id, c); }
+    const recent = Date.now() - (touched.get(lamp.id) || 0) < 1800;
+    c.lamp = recent ? Object.assign({}, lamp, pick(c.lamp, ["on", "color", "mode", "brightness", "color_temp"])) : lamp;
+    if (grid.children[i] !== c.el) grid.insertBefore(c.el, grid.children[i] || null);
+    paint(c);
+  });
+  const empty = grid.querySelector(".empty-card");
+  if (!lamps.length && emptyHtml) { if (!empty) { const d = document.createElement("div"); d.className = "empty-card"; grid.appendChild(d); } grid.querySelector(".empty-card").innerHTML = emptyHtml; }
+  else if (empty) empty.remove();
+}
+const pick = (o, ks) => Object.fromEntries(ks.filter(k => k in o).map(k => [k, o[k]]));
+
+function note(kind, html, btn) {
+  return `<div class="note ${kind}"><span>${html}</span>${btn || ""}</div>`;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ------------------------------------------------------------ rendu
+function render(s) {
+  if (s) state = s;
+  if (!state) return;
+  $("#demoBanner").hidden = !state.demo;
+  const lamps = state.lamps || [];
+  const tapo = lamps.filter(l => l.kind === "tapo");
+  const sunset = lamps.filter(l => l.kind === "sunset");
+  const lit = lamps.filter(l => l.on).length;
+  const scanning = state.tapo.scanning || state.sunset.scanning;
+  $("#summary").textContent = lamps.length ? `${lamps.length} appareil${lamps.length > 1 ? "s" : ""} · ${lit} allumé${lit > 1 ? "s" : ""}` : (scanning ? "Recherche des lampes…" : "Aucune lampe pour l'instant");
+  $("#scanIcon").classList.toggle("spin", scanning);
+  $("#scanTxt").textContent = scanning ? "Recherche…" : "Rechercher";
+
+  // notes Tapo
+  let tn = "";
+  if (!state.tapo.has_credentials) tn += note("", "Connecte ton compte TP-Link pour piloter les lampes Tapo.", '<button class="btn primary" onclick="openSettings()">Connecter</button>');
+  if (state.tapo.error) tn += note("err", esc(state.tapo.error));
+  if (state.tapo.notice) tn += note("", esc(state.tapo.notice), '<button class="btn" onclick="openSettings()">Réglages</button>');
+  $("#tapoNotes").innerHTML = tn;
+  syncGrid($("#tapoGrid"), tapo, state.tapo.scanning ? "Recherche des lampes Tapo sur le réseau…" : (state.tapo.has_credentials ? "Aucune lampe Tapo trouvée sur ce réseau. Le PC est-il sur le même Wi-Fi que les lampes ?" : ""));
+
+  let sn = "";
+  if (state.sunset.error) sn += note("err", esc(state.sunset.error));
+  $("#sunsetNotes").innerHTML = sn;
+  syncGrid($("#sunsetGrid"), sunset, state.sunset.scanning ? "Recherche Bluetooth en cours…" : "Aucune Sunset lamp trouvée. Branche-la, ferme l'appli MeRGBW sur ton téléphone (la lampe n'accepte qu'une connexion) puis clique sur Rechercher.");
+
+  // ambiances
+  const sc = $("#scenes");
+  sc.innerHTML = '<span class="label">Ambiances</span>';
+  (state.scenes || []).forEach(name => {
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = name;
+    b.onclick = () => api("/api/scenes/apply", { name }).then(s => { render(s); toast("Ambiance « " + name + " » appliquée"); });
+    const x = document.createElement("button"); x.className = "x"; x.textContent = "✕"; x.title = "Supprimer";
+    x.onclick = (e) => { e.stopPropagation(); if (confirm("Supprimer l'ambiance « " + name + " » ?")) api("/api/scenes/delete", { name }).then(render); };
+    b.appendChild(x); sc.appendChild(b);
+  });
+  if (!(state.scenes || []).length) { const e = document.createElement("span"); e.className = "empty"; e.textContent = "Règle tes lampes puis enregistre l'ambiance pour la retrouver en un clic."; sc.appendChild(e); }
+  const add = document.createElement("button"); add.className = "chip add"; add.textContent = "＋ Enregistrer l'ambiance";
+  add.onclick = () => { $("#sceneName").value = ""; openModal("#sceneModal"); setTimeout(() => $("#sceneName").focus(), 50); };
+  sc.appendChild(add);
+}
+
+// ---------------------------------------------------------- fenêtres
+function openModal(sel) { $(sel).classList.add("open"); }
+function closeModals() { document.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("open")); }
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeModals);
+document.querySelectorAll(".modal-bg").forEach(m => m.addEventListener("mousedown", e => { if (e.target === m) closeModals(); }));
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModals(); });
+
+function openSettings() {
+  const st = state.settings;
+  $("#email").value = st.email || "";
+  $("#password").value = "";
+  $("#password").placeholder = state.tapo.has_credentials ? "•••••••• (inchangé)" : "";
+  $("#ips").value = (st.manual_ips || []).join("\n");
+  $("#idle").value = st.ble_idle_disconnect;
+  openModal("#settingsModal");
+}
+$("#settingsBtn").onclick = openSettings;
+$("#diagBtn").onclick = async () => {
+  const b = $("#diagBtn"), out = $("#diagOut");
+  b.disabled = true; b.textContent = "Recherche en cours (15 s environ)…";
+  try {
+    await api("/api/scan", {});
+    for (let i = 0; i < 40; i++) {
+      await new Promise(r => setTimeout(r, 1000));
+      const s = await api("/api/state");
+      if (i > 2 && !s.tapo.scanning && !s.sunset.scanning) break;
+    }
+    out.value = await (await fetch("/api/diagnostic")).text();
+    out.hidden = false; $("#diagCopy").hidden = false;
+  } catch (e) { toast(e.message); }
+  b.disabled = false; b.textContent = "Relancer la recherche et afficher le rapport";
+};
+$("#diagCopy").onclick = () => { navigator.clipboard.writeText($("#diagOut").value).then(() => toast("Rapport copié : colle-le dans la conversation")); };
+$("#saveSettings").onclick = async () => {
+  const body = { email: $("#email").value, manual_ips: $("#ips").value, ble_idle_disconnect: $("#idle").value };
+  if ($("#password").value) body.password = $("#password").value;
+  try { render(await api("/api/settings", body)); closeModals(); toast("Réglages enregistrés, recherche des lampes Tapo…"); }
+  catch (e) { toast(e.message); }
+};
+$("#saveScene").onclick = async () => {
+  const name = $("#sceneName").value.trim(); if (!name) return;
+  try { render(await api("/api/scenes/save", { name })); closeModals(); toast("Ambiance enregistrée"); } catch (e) { toast(e.message); }
+};
+$("#sceneName").addEventListener("keydown", e => { if (e.key === "Enter") $("#saveScene").click(); });
+
+$("#allOn").onclick = () => { cards.forEach(c => { touched.set(c.lamp.id, Date.now()); c.lamp.on = true; paint(c, true); }); api("/api/all", { on: true }).catch(e => toast(e.message)); };
+$("#allOff").onclick = () => { cards.forEach(c => { touched.set(c.lamp.id, Date.now()); c.lamp.on = false; paint(c, true); }); api("/api/all", { on: false }).catch(e => toast(e.message)); };
+$("#scanBtn").onclick = () => api("/api/scan", {}).then(render).catch(e => toast(e.message));
+
+// ---------------------------------------------------------- boucle
+async function poll() {
+  try {
+    render(await api("/api/state"));
+    if (offline) { offline = false; toast("Reconnecté"); }
+  } catch (e) {
+    if (!offline) { offline = true; toast("LumiHub ne répond plus. Relance l'application."); }
+  }
+  setTimeout(poll, document.hidden ? 5000 : 1500);
+}
+// Fenêtre plus grande que l'écran (écran à 125/150 %) : on la ramène à l'écran
+try {
+  if (window.outerHeight > screen.availHeight + 8 || window.outerWidth > screen.availWidth + 8) {
+    window.moveTo(screen.availLeft || 0, screen.availTop || 0);
+    window.resizeTo(Math.min(window.outerWidth, screen.availWidth), screen.availHeight);
+  }
+} catch (e) {}
+window.addEventListener("pagehide", () => navigator.sendBeacon("/api/bye"));
+poll();
+</script>
+</body>
+</html>

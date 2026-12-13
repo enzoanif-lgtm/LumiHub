@@ -1,0 +1,10 @@
+python_kasa-0.13.0-py3-none-any.whl
+====================================
+Version NON OFFICIELLE de python-kasa qui gere le protocole TPAP (firmwares
+Tapo recents, ex. L530E apres mise a jour).
+
+Source : https://github.com/ZeliardM/python-kasa  (branche feature/tpap)
+Commit : a1e4120494ea07c8c64e508ba4afca08f3ea0065 (6 decembre 2026)
+Licence : GPL-3.0, comme python-kasa.
+
+Pour revenir a la version officielle : lancer Revenir_python_kasa_officiel.bat

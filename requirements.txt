@@ -1,0 +1,5 @@
+vendor/python_kasa-0.13.0-py3-none-any.whl
+bleak>=1.0
+aiohttp>=3.9
+keyring>=24
+ifaddr>=0.2
